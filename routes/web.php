@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\SchoolClassController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -37,7 +38,21 @@ Route::middleware(['auth', 'role:administrator'])
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
 
+        // Class management.
+        Route::get('/classes/{class}/students', [
+            SchoolClassController::class,
+            'students'
+        ])->name('classes.students');
+
+        Route::resource('classes', SchoolClassController::class)
+            ->except(['show']);
+
         // User management.
+        Route::patch('/users/{user}/toggle-status', [
+            UserController::class,
+            'toggleStatus'
+        ])->name('users.toggle-status');
+
         Route::resource('users', UserController::class)
             ->except(['show']);
 

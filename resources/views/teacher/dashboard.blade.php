@@ -343,6 +343,23 @@
             background: linear-gradient(135deg, #87364e, #321421 85%);
         }
 
+        /* ASSIGNED CLASS CARDS */
+        .assigned-class-card {
+            border: 1px solid rgba(255,255,255,.09);
+            background: rgba(21,16,20,.9);
+            box-shadow: 0 12px 35px rgba(0,0,0,.2);
+            transition:
+                transform .3s ease,
+                border-color .3s ease,
+                box-shadow .3s ease;
+        }
+
+        .assigned-class-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(242,138,60,.55);
+            box-shadow: 0 18px 40px rgba(0,0,0,.3);
+        }
+
         /* RESPONSIVE CARD SPACING */
         @media (max-width: 640px) {
             .dashboard-card {
@@ -483,8 +500,8 @@
                             </svg>
                         </div>
 
-                        <span class="rounded-full border border-orange-400/20 bg-orange-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-300">
-                            Coming Soon
+                        <span class="rounded-full border border-green-400/20 bg-green-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-green-300">
+                            Available
                         </span>
                     </div>
 
@@ -493,13 +510,19 @@
                             My Classes
                         </h3>
 
+                        <p class="text-4xl font-black text-[#f28a3c]">
+                            {{ $totalAssignedClasses }}
+                        </p>
+
                         <p class="text-sm text-white/55">
-                            See the classes assigned to you and access their details.
+                            Classes currently assigned to your teacher account.
                         </p>
                     </div>
 
                     <div class="card-divider">
-                        <span class="text-xs font-medium text-white/40">Class Management</span>
+                        <span class="text-xs font-medium text-white/40">
+                            Assigned Classes
+                        </span>
                         <span class="card-arrow text-xl text-[#f28a3c]">&rarr;</span>
                     </div>
                 </article>
@@ -678,8 +701,107 @@
             </div>
 
 
+            <!-- ASSIGNED CLASSES -->
+            <section class="mt-12">
+
+                <div class="mb-7">
+                    <p class="text-xs font-bold uppercase tracking-[.25em] text-[#f28a3c]">
+                        YOUR TEACHING RESPONSIBILITIES
+                    </p>
+
+                    <h2 class="gradient-hover mt-2 text-2xl font-black text-white sm:text-3xl">
+                        My Assigned Classes
+                    </h2>
+
+                    <p class="mt-3 text-sm leading-7 text-white/55">
+                        View the classes allocated to your account and their student totals.
+                    </p>
+                </div>
+
+                @if($classes->isEmpty())
+
+                    <div class="rounded-2xl border border-white/10 bg-[#151014]/90 px-6 py-12 text-center">
+
+                        <div class="text-4xl text-[#f28a3c]">
+                            📚
+                        </div>
+
+                        <h3 class="mt-5 text-lg font-bold text-white">
+                            No Classes Assigned Yet
+                        </h3>
+
+                        <p class="mt-2 text-sm text-white/50">
+                            Contact your administrator to have classes assigned to your account.
+                        </p>
+
+                    </div>
+
+                @else
+
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+
+                        @foreach($classes as $class)
+
+                            <article class="assigned-class-card rounded-2xl p-6">
+
+                                <div class="flex items-start justify-between gap-4">
+
+                                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#702d40]/30 text-[#f28a3c]">
+
+                                        <svg class="h-6 w-6"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             viewBox="0 0 24 24">
+
+                                            <path stroke-linecap="round"
+                                                  stroke-linejoin="round"
+                                                  stroke-width="1.7"
+                                                  d="M12 6.5V20m0-13.5C10.5 5.5 8 5 5 5v13c3 0 5.5.5 7 1.5m0-13C13.5 5.5 16 5 19 5v13c-3 0-5.5.5-7 1.5"/>
+
+                                        </svg>
+
+                                    </div>
+
+                                    <span class="rounded-full border border-green-400/20 bg-green-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-green-300">
+                                        {{ ucfirst($class->status) }}
+                                    </span>
+
+                                </div>
+
+                                <h3 class="mt-6 text-xl font-bold text-white">
+                                    {{ $class->class_name }}
+                                </h3>
+
+                                <p class="mt-2 text-xs font-semibold uppercase tracking-wider text-[#f28a3c]">
+                                    {{ $class->class_identifier }}
+                                </p>
+
+                                <div class="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
+
+                                    <span class="text-sm text-white/50">
+                                        Assigned Students
+                                    </span>
+
+                                    <span class="text-2xl font-black text-white">
+                                        {{ $class->students_count }}
+                                    </span>
+
+                                </div>
+
+                            </article>
+
+                        @endforeach
+
+                    </div>
+
+                @endif
+
+            </section>
+
+
             <!-- FOOTER -->
             <footer class="mt-12 border-t border-white/10 py-7">
+
                 <div class="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
 
                     <div>
@@ -697,6 +819,7 @@
                     </p>
 
                 </div>
+
             </footer>
 
         </div>
@@ -706,9 +829,11 @@
     <!-- SLIDING CARD HOVER SCRIPT -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+
             const grids = document.querySelectorAll('.cards-grid');
 
             grids.forEach(function (grid) {
+
                 const glider = grid.querySelector('.card-glider');
                 const cards = grid.querySelectorAll('[data-hover-card]');
 
@@ -718,6 +843,7 @@
                 let animationFrame = null;
 
                 function moveGlider(card) {
+
                     if (!card) return;
 
                     const gridRect = grid.getBoundingClientRect();
@@ -728,14 +854,17 @@
 
                     glider.style.width = cardRect.width + 'px';
                     glider.style.height = cardRect.height + 'px';
+
                     glider.style.transform =
                         `translate3d(${left}px, ${top}px, 0)`;
 
                     grid.classList.add('has-hover');
+
                     activeCard = card;
                 }
 
                 function scheduleMove(card) {
+
                     if (animationFrame) {
                         cancelAnimationFrame(animationFrame);
                     }
@@ -746,6 +875,7 @@
                 }
 
                 cards.forEach(function (card) {
+
                     card.addEventListener('mouseenter', function () {
                         scheduleMove(card);
                     });
@@ -755,6 +885,7 @@
                     });
 
                     card.addEventListener('mouseleave', function (event) {
+
                         if (event.relatedTarget &&
                             grid.contains(event.relatedTarget)) {
                             return;
@@ -762,14 +893,18 @@
 
                         grid.classList.remove('has-hover');
                         activeCard = null;
+
                     });
 
                     card.addEventListener('blur', function () {
+
                         if (!grid.matches(':hover')) {
                             grid.classList.remove('has-hover');
                             activeCard = null;
                         }
+
                     });
+
                 });
 
                 grid.addEventListener('mouseleave', function () {
@@ -778,11 +913,15 @@
                 });
 
                 window.addEventListener('resize', function () {
+
                     if (activeCard) {
                         scheduleMove(activeCard);
                     }
+
                 });
+
             });
+
         });
     </script>
 

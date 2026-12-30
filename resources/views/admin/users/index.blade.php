@@ -200,6 +200,7 @@
                                     <th>User</th>
                                     <th>Email Address</th>
                                     <th>Assigned Role</th>
+                                    <th>Account Status</th>
                                     <th>Date Registered</th>
                                     <th>Account ID</th>
                                     <th class="actions-heading">Actions</th>
@@ -251,6 +252,22 @@
                                         </td>
 
 
+                                        {{-- ACCOUNT STATUS --}}
+                                        <td>
+                                            @if($user->status === 'active')
+                                                <span class="account-status active">
+                                                    <span></span>
+                                                    Active
+                                                </span>
+                                            @else
+                                                <span class="account-status inactive">
+                                                    <span></span>
+                                                    Inactive
+                                                </span>
+                                            @endif
+                                        </td>
+
+
                                         {{-- REGISTRATION DATE --}}
                                         <td>
                                             <span class="registered-date">
@@ -288,6 +305,27 @@
                                                 </a>
 
 
+                                                {{-- ACTIVATE / DEACTIVATE TEACHER --}}
+                                                @if($user->role === 'teacher')
+                                                    <form
+                                                        action="{{ route('admin.users.toggle-status', $user) }}"
+                                                        method="POST"
+                                                        onsubmit="return confirm('Are you sure you want to {{ $user->status === 'active' ? 'deactivate' : 'activate' }} {{ addslashes($user->name) }}?');"
+                                                    >
+                                                        @csrf
+                                                        @method('PATCH')
+
+                                                        <button
+                                                            type="submit"
+                                                            class="{{ $user->status === 'active' ? 'deactivate-button' : 'activate-button' }}"
+                                                            title="{{ $user->status === 'active' ? 'Deactivate' : 'Activate' }} {{ $user->name }}"
+                                                        >
+                                                            {{ $user->status === 'active' ? 'Deactivate' : 'Activate' }}
+                                                        </button>
+                                                    </form>
+                                                @endif
+
+
                                                 {{-- DELETE --}}
                                                 <form
                                                     action="{{ route('admin.users.destroy', $user) }}"
@@ -323,7 +361,7 @@
                                 @empty
 
                                     <tr>
-                                        <td colspan="6">
+                                        <td colspan="7">
                                             <div class="empty-state">
 
                                                 <div class="empty-icon">
@@ -389,8 +427,9 @@
 
                         <p>
                             Only administrators can create and manage system
-                            accounts. Ensure every user receives the correct
-                            role to maintain appropriate access permissions.
+                            accounts. Teacher accounts can be deactivated temporarily
+                            and reactivated when access is needed again. Deactivation
+                            preserves the teacher record and assigned classes.
                             The system also protects the signed-in administrator
                             and the last remaining administrator account from deletion.
                         </p>
@@ -1091,6 +1130,42 @@
             font-weight: 750;
         }
 
+        /* Account status */
+
+        .account-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 11px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 750;
+        }
+
+        .account-status > span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .account-status.active {
+            background: #e9f7ee;
+            color: #176b3b;
+        }
+
+        .account-status.active > span {
+            background: #219653;
+        }
+
+        .account-status.inactive {
+            background: #f2eeee;
+            color: #766970;
+        }
+
+        .account-status.inactive > span {
+            background: #9a8d92;
+        }
+
         /* Actions */
 
         .actions-heading {
@@ -1105,7 +1180,9 @@
         }
 
         .edit-button,
-        .delete-button {
+        .delete-button,
+        .deactivate-button,
+        .activate-button {
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -1150,8 +1227,38 @@
             box-shadow: 0 5px 14px rgba(220,38,38,.16);
         }
 
+        .deactivate-button,
+        .activate-button {
+            border: 1px solid;
+            background: white;
+        }
+
+        .deactivate-button {
+            border-color: #d97706;
+            color: #b45309;
+        }
+
+        .deactivate-button:hover {
+            background: #d97706;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .activate-button {
+            border-color: #16a34a;
+            color: #15803d;
+        }
+
+        .activate-button:hover {
+            background: #16a34a;
+            color: white;
+            transform: translateY(-2px);
+        }
+
         .edit-button:focus-visible,
-        .delete-button:focus-visible {
+        .delete-button:focus-visible,
+        .deactivate-button:focus-visible,
+        .activate-button:focus-visible {
             outline: 3px solid rgba(242,138,60,.5);
             outline-offset: 3px;
         }

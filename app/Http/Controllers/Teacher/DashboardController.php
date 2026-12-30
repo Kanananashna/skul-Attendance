@@ -12,6 +12,18 @@ class DashboardController extends Controller
      */
     public function index(): View
     {
-        return view('teacher.dashboard');
+        $teacher = auth()->user();
+
+        $classes = $teacher->schoolClasses()
+            ->withCount('students')
+            ->orderBy('class_name')
+            ->get();
+
+        $totalAssignedClasses = $classes->count();
+
+        return view('teacher.dashboard', compact(
+            'classes',
+            'totalAssignedClasses'
+        ));
     }
 }

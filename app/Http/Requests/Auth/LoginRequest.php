@@ -47,7 +47,16 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $authenticated = Auth::attempt(
+            [
+                'email' => $this->input('email'),
+                'password' => $this->input('password'),
+                'status' => 'active',
+            ],
+            $this->boolean('remember')
+        );
+
+        if (! $authenticated) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -93,11 +102,15 @@ class LoginRequest extends FormRequest
         $email = $this->input('email');
 
         $user = is_string($email) && $email !== ''
-            ? Auth::getProvider()->retrieveByCredentials(['email' => $email])
+            ? Auth::getProvider()->retrieveByCredentials([
+                'email' => $email,
+            ])
             : null;
 
         return $this->throttleKey = $user
             ? 'user:'.$user->getAuthIdentifier().'|'.$this->ip()
-            : Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+            : Str::transliterate(
+                Str::lower($this->string('email')).'|'.$this->ip()
+            );
     }
 }
